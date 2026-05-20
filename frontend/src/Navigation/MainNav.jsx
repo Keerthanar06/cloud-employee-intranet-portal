@@ -46,7 +46,7 @@ function MainNav() {
               to={`${authUser.isLoggedIn ? "/" : "/login"}`}
               className="text-decoration-none fw-bold text-white"
             >
-              Employee Management System
+              Cloud Employee Intranet Portal
             </Link>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />

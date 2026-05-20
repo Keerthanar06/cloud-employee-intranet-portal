@@ -19,9 +19,19 @@ function App() {
   const getLocalItem = () => {
     return JSON.parse(localStorage.getItem("items"));
   };
+
   const isAuth = getLocalItem();
-  const [session, setSession] = useState(isAuth || "");
+
+  const [session, setSession] = useState(
+    isAuth || {
+      token: "",
+      userId: "",
+      isSuperUser: false,
+    },
+  );
+
   const [currentUser, setCurrentUser] = useState();
+
   const setLocalItem = (token, userId, superuser) => {
     localStorage.setItem(
       "items",
@@ -29,9 +39,8 @@ function App() {
         token: token,
         userId: userId,
         isSuperUser: superuser,
-      })
+      }),
     );
-    return true;
   };
 
   const login = useCallback((jwttoken, uid, superuser) => {
@@ -40,11 +49,13 @@ function App() {
       userId: uid,
       isSuperUser: superuser,
     });
+
     setLocalItem(jwttoken, uid, superuser);
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem("items");
+
     setSession({
       token: "",
       userId: "",
@@ -57,13 +68,17 @@ function App() {
   const getUserData = async () => {
     if (token) {
       try {
-        const response = await axios.get(`https://employee-management-system-ujnj.onrender.com/api/users/${userId}`);
+        const response = await axios.get(
+          `http://localhost:5000/api/users/${userId}`,
+        );
+
         setCurrentUser(response.data.user);
       } catch (error) {
         console.log(error);
       }
     }
   };
+
   return (
     <ConfigProvider
       theme={{
@@ -88,15 +103,16 @@ function App() {
       >
         <Router>
           <MainNav />
+
           <Routes>
-            <Route path="/" element={<Dashboard />}></Route>
-            <Route path="/login" element={<LoginUser />}></Route>
-            <Route path="/signup" element={<NewUser />}></Route>
-            <Route path="/leave-page" element={<AllLeaves />}></Route>
-            <Route path="/ask-for-leave/:uid" element={<LeavePage />}></Route>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/login" element={<LoginUser />} />
+            <Route path="/signup" element={<NewUser />} />
+            <Route path="/leave-page" element={<AllLeaves />} />
+            <Route path="/ask-for-leave/:uid" element={<LeavePage />} />
             <Route path="/edit/:uid" element={<EditEmployee />} />
             <Route path="/profile/:uid" element={<Profile />} />
-            <Route path="/approve-leave" element={<ApproveLeave /> }/>
+            <Route path="/approve-leave" element={<ApproveLeave />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Router>

@@ -11,6 +11,7 @@ const FormGroup = (value) => {
     <Form.Group className="mb-3" controlId={value.id}>
       <>
         <Form.Label className="fw-bold">{value.label}</Form.Label>
+
         <Form.Control
           type={value.type}
           placeholder={value.placeholder}
@@ -25,10 +26,11 @@ const FormGroup = (value) => {
             },
           })}
         />
+
+        {value.errors?.message && (
+          <Form.Text className="text-danger">{value.errors?.message}</Form.Text>
+        )}
       </>
-      {value.errors?.message && (
-        <Form.Text className="text-danger">{value.errors?.message}</Form.Text>
-      )}
     </Form.Group>
   );
 };
@@ -36,6 +38,7 @@ const FormGroup = (value) => {
 const LoginUser = () => {
   const authUser = useContext(userContext);
   const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
@@ -44,23 +47,33 @@ const LoginUser = () => {
 
   const onSubmit = async (data) => {
     try {
-      const response = await axios.post("https://employee-management-system-ujnj.onrender.com/api/superuser/login", {
-        email: data.email,
-        password: data.password,
-      });
+      const response = await axios.post(
+        "http://localhost:5000/api/superuser/login",
+        {
+          email: data.email,
+          password: data.password,
+        },
+      );
+
       const { _id, isSuperUser } = response.data.user;
+
       console.log(response.data.message);
-      message.success("Login Successfull!!");
+
+      message.success("Login Successful!!");
+
       authUser.login(response.data.token, _id, isSuperUser);
+
       navigate("/");
     } catch (error) {
       console.log(error);
       message.warning("Invalid Email or Password");
     }
   };
+
   return (
     <div className="mt-4">
       <h2 className="text-center profile-detail-heading">Log In User</h2>
+
       <div className="d-flex justify-content-center my-4">
         <Form onSubmit={handleSubmit(onSubmit)} className="px-5 py-4">
           <FormGroup
@@ -71,9 +84,10 @@ const LoginUser = () => {
             label="Email Address"
             id="email"
             required={true}
-            pattern={/^[\w-.]+@([\w-]+.)+[\w-]{2,4}$/}
-            message="please enter valid email"
+            pattern={/^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/}
+            message="Please enter valid email"
           />
+
           <FormGroup
             register={register}
             errors={errors.password}
@@ -83,8 +97,9 @@ const LoginUser = () => {
             id="password"
             required={true}
             pattern={/^([a-zA-Z0-9@*#$%^&*!]{6,15})$/}
-            message="password should contain atleast 8 characters"
+            message="Password should contain atleast 6 characters"
           />
+
           <Button
             variant=""
             type="submit"

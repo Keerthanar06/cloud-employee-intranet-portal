@@ -2,19 +2,20 @@ const express = require("express");
 const { check } = require("express-validator");
 const { newUser, loginUser } = require("../controllers/userController");
 const checkAuth = require("../middleware/check-auth");
+
 const superUserRoutes = express.Router();
 
+// LOGIN ROUTE
 superUserRoutes.post(
   "/login",
   [
     check("email").normalizeEmail().isEmail(),
     check("password").isLength({ min: 6 }),
   ],
-  loginUser
+  loginUser,
 );
 
-superUserRoutes.use(checkAuth);
-
+// SIGNUP ROUTE
 superUserRoutes.post(
   "/signup",
   [
@@ -25,7 +26,10 @@ superUserRoutes.post(
     check("aadhar").notEmpty(),
     check("panNo").notEmpty(),
   ],
-  newUser
+  newUser,
 );
+
+// PROTECTED ROUTES
+superUserRoutes.use(checkAuth);
 
 module.exports = superUserRoutes;
